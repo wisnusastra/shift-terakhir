@@ -1,0 +1,18 @@
+{
+  "name": "Shift Terakhir — Antologi Horor",
+  "short_name": "Shift Terakhir",
+  "description": "Game 3D first-person psychological horror bergaya Fears to Fathom berlatar Indonesia (Episode 1: Jaya Mart & Episode 2: Kamar 304).",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#07090b",
+  "theme_color": "#07090b",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

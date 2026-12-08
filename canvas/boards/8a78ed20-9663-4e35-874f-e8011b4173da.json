@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "nodes": [
+    {
+      "id": "document-b7771b42",
+      "type": "document",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 560,
+      "height": 680,
+      "data": {
+        "documentId": "04794b93-1724-40f5-9e99-aa17c757b31e"
+      },
+      "title": "GDD — Shift Terakhir (Minimarket 24 Jam)"
+    },
+    {
+      "id": "text-b3547f57",
+      "type": "text",
+      "position": {
+        "x": 620,
+        "y": 0
+      },
+      "width": 380,
+      "height": 360,
+      "data": {
+        "text": "## Ringkasan Cepat — Shift Terakhir\n- **Latar:** Minimarket 24 Jam \"Jaya Mart\", pinggir jalan Indonesia, 01:15–02:20 WIB, hujan deras\n- **Durasi:** 5–10 menit (1 episode)\n- **Visual:** Low-poly PS1/PS2 retro + Three.js VHS grain shader\n- **Babak 1 (Normal):** Chat Rian, restock minuman dari gudang, layani Pelanggan 1 di kasir\n- **Babak 2 (Janggal):** Pria berjaket gelap minta ke belakang, motor tetap parkir di luar, chat kunci gudang patah, CAM 4 CCTV mati (NO SIGNAL), suara gudang + listrik padam\n- **Babak 3 (Klimaks):** Matikan layar HP, sembunyi (Kolong Kasir / Loker / Pojok Kulkas), tahan napas saat senter penyusup melintas sampai patroli polisi tiba",
+        "instruction": ""
+      },
+      "title": "Ringkasan 3 Babak & Core Loop"
+    }
+  ],
+  "edges": [],
+  "id": "8a78ed20-9663-4e35-874f-e8011b4173da"
+}

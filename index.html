@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Shift Terakhir" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#07090b" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./app-icon.svg" />
+    <title>SHIFT TERAKHIR — Antologi Horor</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- VHS Camcorder HUD -->
+      <div id="vhs-hud" class="hidden">
+        <div class="vhs-top-left">
+          <span class="rec-dot"></span>
+          <span id="vhs-rec-label">REC</span>
+          <span id="vhs-clock">01:15:00 WIB</span>
+        </div>
+
+        <div class="vhs-top-right">
+          <div class="vhs-top-right-row">
+            <span id="vhs-act-badge">BABAK 1 · NORMAL</span>
+            <button id="btn-hud-pause" class="hud-icon-btn" type="button" aria-label="Jeda & Pengaturan">
+              ❚❚
+            </button>
+          </div>
+          <button id="phone-badge" class="phone-badge hidden" type="button">
+            HP · PESAN BARU
+          </button>
+        </div>
+
+        <div id="objective-box" class="objective-box"></div>
+        <div id="crosshair" class="crosshair"></div>
+        <button id="interact-prompt" class="interact-prompt hidden" type="button"></button>
+        <div id="subtitle-box" class="subtitle-box hidden"></div>
+
+        <div id="breath-box" class="breath-box hidden">
+          <div class="breath-label">[TAHAN SPASI / TOMBOL] TAHAN NAPAS — JANGAN BERSUARA</div>
+          <div class="breath-bar-bg"><div id="breath-bar-fill" class="breath-bar-fill"></div></div>
+        </div>
+
+        <div id="hiding-peek-overlay" class="hiding-peek-overlay hidden"></div>
+        <div id="danger-vignette" class="danger-vignette"></div>
+
+        <!-- Subtle non-blocking landscape suggestion on narrow portrait phones -->
+        <div id="rotate-hint" class="rotate-hint hidden">
+          <span>Putar HP ke posisi <b>Landscape</b> agar kontrol lebih lega</span>
+          <button id="btn-dismiss-rotate" type="button" aria-label="Tutup">✕</button>
+        </div>
+
+        <!-- Mobile / iOS Touch Controls Layer -->
+        <div id="touch-controls" class="touch-controls hidden">
+          <div id="touch-look-zone" class="touch-look-zone" aria-label="Area Geser Kamera"></div>
+
+          <div id="touch-joystick-base" class="touch-joystick-base" aria-label="Joystick Gerak">
+            <div class="touch-joystick-ring"></div>
+            <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+            <span class="touch-joystick-hint">GERAK</span>
+          </div>
+
+          <div class="touch-action-cluster">
+            <button id="touch-btn-breath" class="touch-btn touch-btn-breath hidden" type="button">
+              TAHAN<br />NAPAS
+            </button>
+            <div class="touch-btn-row">
+              <button id="touch-btn-phone" class="touch-btn touch-btn-phone" type="button">
+                <span>HP</span>
+                <span id="touch-phone-dot" class="touch-phone-dot hidden"></span>
+              </button>
+              <button id="touch-btn-crouch" class="touch-btn touch-btn-crouch" type="button">
+                JONGKOK
+              </button>
+            </div>
+            <button id="touch-btn-interact" class="touch-btn touch-btn-interact" type="button">
+              INTERAKSI
+            </button>
+          </div>
+        </div>
+
+        <div id="controls-strip" class="controls-strip">
+          WASD Jalan · Shift Cepat · C/Ctrl Jongkok · E Interaksi · Tab/P HP · Esc Jeda
+        </div>
+      </div>
+
+      <!-- Dialogue Choice Overlay -->
+      <div id="dialogue-overlay" class="dialogue-overlay hidden">
+        <div id="dialogue-speaker" class="dialogue-speaker"></div>
+        <div id="dialogue-line" class="dialogue-line"></div>
+        <div id="dialogue-choices" class="dialogue-choices"></div>
+      </div>
+
+      <!-- Smartphone Chat Overlay -->
+      <div id="phone-overlay" class="phone-overlay hidden">
+        <div class="phone-frame">
+          <div class="phone-status-bar">
+            <span id="phone-time">01:15</span>
+            <span>4G ▂▄▆</span>
+          </div>
+          <div class="phone-header">
+            <div class="phone-avatar">R</div>
+            <div class="phone-contact">
+              <div class="phone-name">Rian (Shift Sore)</div>
+              <div id="phone-status" class="phone-sub">online</div>
+            </div>
+            <button id="phone-close-btn" class="phone-close-btn" type="button" aria-label="Tutup HP">
+              ✕
+            </button>
+          </div>
+          <div id="phone-messages" class="phone-messages"></div>
+          <div id="phone-replies" class="phone-replies"></div>
+          <div id="phone-warning" class="phone-warning hidden">
+            ⚠ Layar HP menerangi sekitar — tutup HP saat penyusup dekat!
+          </div>
+        </div>
+      </div>
+
+      <!-- CCTV 4-Channel Monitor Overlay -->
+      <div id="cctv-overlay" class="cctv-overlay hidden">
+        <div class="cctv-bezel">
+          <div class="cctv-header">
+            <span>JAYA MART · DVR-04 SECURITY MONITOR</span>
+            <span id="cctv-time">02:01:14 WIB</span>
+          </div>
+          <canvas id="cctv-screen-canvas" width="640" height="400"></canvas>
+          <div class="cctv-footer">
+            <span id="cctv-status-text">CAM 01-04 LIVE FEED</span>
+            <button id="cctv-close-btn" type="button">TUTUP MONITOR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Episode 2 Peephole (Lubang Intip) Overlay -->
+      <div id="peephole-overlay" class="peephole-overlay hidden">
+        <div class="peephole-lens">
+          <div class="peephole-hallway">
+            <div class="peephole-lamp"></div>
+            <div id="peephole-figure" class="peephole-figure">
+              <div class="pf-hood"></div>
+              <div class="pf-face">
+                <span class="pf-eye"></span>
+                <span class="pf-eye"></span>
+              </div>
+              <div class="pf-body"></div>
+            </div>
+          </div>
+          <div class="peephole-glass-glare"></div>
+        </div>
+        <div id="peephole-caption" class="peephole-caption"></div>
+        <button id="peephole-close-btn" class="btn-ghost peephole-close-btn" type="button">
+          MUNDUR DARI PINTU
+        </button>
+      </div>
+
+      <!-- Title Screen (Fears to Fathom Anthology Episode Picker) -->
+      <div id="title-screen" class="full-screen title-cinematic">
+        <div class="title-noise"></div>
+        <div class="title-content title-f2f">
+          <div id="title-kicker" class="title-kicker">ANTOLOGI KISAH NYATA · FEARS OF THE NIGHT</div>
+          <h1 id="title-logo" class="title-logo">SHIFT TERAKHIR</h1>
+          <div id="title-sub" class="title-sub">EPISODE 01 · JAYA MART 24 JAM · NOVEMBER 2023</div>
+          <p id="title-desc" class="title-desc">
+            Berdasarkan pengalaman shift malam di minimarket pinggir jalan saat hujan deras.<br />
+            Eksplorasi toko & parkiran luar, layani pelanggan, cek CCTV, dan bertahan sampai patroli tiba.
+          </p>
+
+          <div class="episode-picker" role="tablist" aria-label="Pilih Episode">
+            <button id="btn-ep1" class="episode-card active" type="button">
+              <span class="ep-num">EPISODE 01</span>
+              <span class="ep-name">SHIFT TERAKHIR</span>
+              <span class="ep-meta">Minimarket 24 Jam · Parkiran & Gudang</span>
+            </button>
+            <button id="btn-ep2" class="episode-card" type="button">
+              <span class="ep-num">EPISODE 02</span>
+              <span class="ep-name">KAMAR 304</span>
+              <span class="ep-meta">Kostan Lantai 2 · Koridor & Balkon</span>
+            </button>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-start-game" class="btn-primary" type="button">MULAI EPISODE 01</button>
+            <button id="btn-toggle-title-settings" class="btn-ghost" type="button">PENGATURAN HP / iOS</button>
+          </div>
+          <div id="title-settings-panel" class="title-settings hidden">
+            <label>
+              <span>Kontrol Sentuh (HP / iOS)</span>
+              <select id="setting-touch-mode">
+                <option value="auto" selected>Otomatis (HP / iOS)</option>
+                <option value="on">Selalu Aktif (Preview HP)</option>
+                <option value="off">Nonaktif (Keyboard + Mouse)</option>
+              </select>
+            </label>
+            <label>
+              <span>Grafis & Baterai iOS</span>
+              <select id="setting-graphics">
+                <option value="standard" selected>Standar (VHS Retro)</option>
+                <option value="battery">Hemat Baterai (iOS Ringan)</option>
+              </select>
+            </label>
+            <label>
+              <span>Sensitivitas Kamera</span>
+              <input id="setting-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+            </label>
+            <label>
+              <span>Volume Audio</span>
+              <input id="setting-vol" type="range" min="0" max="1" step="0.05" value="0.75" />
+            </label>
+            <label class="checkbox-row">
+              <input id="setting-vhs-hud" type="checkbox" checked />
+              <span>Tampilkan Timestamp REC VHS</span>
+            </label>
+          </div>
+          <div class="title-hint">
+            Disarankan pakai earphone · HP/iOS: Joystick kiri + geser kanan · Desktop: WASD + Mouse + E + Tab/P
+          </div>
+        </div>
+      </div>
+
+      <!-- Intro / Prolog Text Screen -->
+      <div id="intro-screen" class="full-screen hidden">
+        <div class="intro-content">
+          <div id="intro-text" class="intro-text"></div>
+          <button id="btn-skip-intro" class="btn-ghost" type="button">LANJUTKAN</button>
+        </div>
+      </div>
+
+      <!-- Pause & In-Game Mobile Settings Screen -->
+      <div id="pause-screen" class="full-screen hidden">
+        <div class="modal-card">
+          <h2>JEDA & PENGATURAN</h2>
+          <p class="modal-sub">Ubah pengaturan kontrol HP/iOS atau lanjutkan shift malam.</p>
+          <div class="title-settings pause-settings">
+            <label>
+              <span>Kontrol Sentuh (HP / iOS)</span>
+              <select id="pause-touch-mode">
+                <option value="auto">Otomatis (HP / iOS)</option>
+                <option value="on">Selalu Aktif (Preview HP)</option>
+                <option value="off">Nonaktif (Keyboard + Mouse)</option>
+              </select>
+            </label>
+            <label>
+              <span>Grafis & Baterai iOS</span>
+              <select id="pause-graphics">
+                <option value="standard">Standar (VHS Retro)</option>
+                <option value="battery">Hemat Baterai (iOS Ringan)</option>
+              </select>
+            </label>
+            <label>
+              <span>Sensitivitas Kamera</span>
+              <input id="pause-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+            </label>
+            <label>
+              <span>Volume Audio</span>
+              <input id="pause-vol" type="range" min="0" max="1" step="0.05" value="0.75" />
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary" type="button">LANJUTKAN</button>
+            <button id="btn-restart-all" class="btn-ghost" type="button">ULANG EPISODE</button>
+            <button id="btn-back-menu" class="btn-ghost" type="button">PILIH EPISODE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ending / Fail Screen -->
+      <div id="ending-screen" class="full-screen hidden">
+        <div class="ending-content">
+          <div id="ending-kicker" class="title-kicker"></div>
+          <h2 id="ending-title" class="ending-title"></h2>
+          <p id="ending-body" class="ending-body"></p>
+          <div id="ending-stats" class="ending-stats"></div>
+          <div class="modal-actions">
+            <button id="btn-retry-checkpoint" class="btn-primary hidden" type="button">
+              ULANGI DARI MATI LAMPU (CHECKPOINT BABAK 3)
+            </button>
+            <button id="btn-play-again" class="btn-ghost" type="button">ULANG EPISODE</button>
+            <button id="btn-ending-menu" class="btn-ghost" type="button">PILIH EPISODE LAIN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+name: Build iOS IPA (Shift Terakhir)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies & build Web bundle
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - name: Sync Capacitor iOS project
+        run: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: Build unsigned .app and package ShiftTerakhir.ipa
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            BUILD_DIR="$PWD/ios-build" \
+            build
+          mkdir -p ios-ipa/Payload
+          cp -r ios-build/Release-iphoneos/App.app ios-ipa/Payload/
+          cd ios-ipa
+          zip -r ../ShiftTerakhir-unsigned.ipa Payload
+
+      - name: Upload ShiftTerakhir-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShiftTerakhir-iOS-IPA
+          path: ShiftTerakhir-unsigned.ipa

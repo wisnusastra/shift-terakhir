@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "boards": [
+    {
+      "id": "8a78ed20-9663-4e35-874f-e8011b4173da",
+      "name": "Untitled"
+    }
+  ],
+  "documents": [
+    {
+      "id": "04794b93-1724-40f5-9e99-aa17c757b31e",
+      "title": "GDD — Shift Terakhir (Minimarket 24 Jam)"
+    }
+  ],
+  "mainDocumentId": "04794b93-1724-40f5-9e99-aa17c757b31e"
+}
